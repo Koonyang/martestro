@@ -587,4 +587,23 @@ console.log('탑마트 10/30: 표시', tmAct.length, '(오늘 할인', tmNow.len
   const T = require('fs').readFileSync(__dirname+'/../src/template.html','utf8');
   assert(/tipBtn\('est','추정','est'\)/.test(T) && /EST_TIP = '이번 전단에서 가격을 읽지 못해/.test(T), '추정 태그 + 말풍선');
   console.log('탑마트 가격 판독·추정 가격 ok'); }
+// 과자·완성품·소고기 오인식
+{ const ings = names => { L.setDealsData({deals:{topmart:names.map(n => [n, 1000, 2000, '', '2026-10-30', '2026-11-02', null, 'topmart', 1])}}); return L.DEALS.topmart.map(d => d.ing); };
+  assert.deepEqual(ings(['농심새우깔', '오리온(336g)', '순살새우치킨(900g)', '연어로완성하는연말디너', '오뚜기)컵떡볶이로제', 'CJ)햇반사골곰탕국밥']), [null, null, null, null, null, null]);
+  assert.deepEqual(ings(['한우냉장등심대패구이/불고기', '수입)냉동우삼겹', '냉장삼겹살', '국산쌀떡(1kg)', 'CJ)햇반210g(48)', '팔도)김치왕뚜껑', '생오리로스', '흰다리새우']), ['소고기', '소고기', '돼지고기', '떡', '즉석밥', '라면', '오리고기', '새우']); }
+// 빌레용 추천 파일
+{ const { buildVille } = require('../scripts/build_ville.js');
+  const row = (n, p, o, s, e) => [n, p, o, '', s, e, null, 'topmart', 1];
+  L.setDealsData({updated:'2026-10-30T05:00:00+09:00', deals:{topmart:[row('국산쌀떡(1kg)', 4000, 5000, '2026-10-30', '2026-11-02'), row('삼호어묵(300g)', 3000, null, '2026-10-30', '2026-10-31'), row('두부(300g)', 1000, 2000, '2026-11-01', '2026-11-05'), row('양배추', null, null, '2026-10-30', '2026-11-02')], cu:[row('햄(200g)', 1000, null, '2026-10-01', '2026-10-29')]}});
+  const v = buildVille(L, '2026-10-30'), menus = v.marts.topmart.menus;
+  assert.equal(v.version, 1); assert.equal(v.updated, '2026-10-30T05:00:00+09:00');
+  assert.deepEqual(v.marts.cu.menus, [], '끝난 할인은 빼요');
+  assert(menus.length && menus.every(m => m.sale.indexOf('두부') < 0), '아직 시작 안 한 할인은 빼요');
+  assert(menus.every(m => m.cat !== '후식' && m.cat !== '기타'));
+  assert(menus.every((m, i) => !i || menus[i-1].score >= m.score), '추천순');
+  const t = menus.find(m => m.sale.indexOf('떡') >= 0 && m.sale.indexOf('어묵') >= 0);
+  assert.equal(t.until, '2026-10-31', '재료 할인 중 가장 먼저 끝나는 날');
+  menus.forEach(m => { if (m.miss.length) assert.equal(m.cost, null, '모르는 주재료가 있으면 가격 없음'); });
+  L.setDealsData(JSON.parse(require('fs').readFileSync(__dirname+'/fixtures/deals_2026-10-30.json')));
+  console.log('빌레용 추천 ok'); }
 console.log('ALL TESTS PASSED');

@@ -98,6 +98,7 @@
 ```
 index.html              빌드된 앱 (GitHub Pages 가 이 파일을 보여 줌)
 data/deals.json         전단 할인 데이터 (매일 자동 갱신)
+data/ville.json         안드로이드 비서 앱 「빌레」가 읽는 마트별 추천 (build.js 가 만듦)
 data/marts/             전국 마트 위치 타일 (매주 자동 갱신)
 src/template.html       화면(HTML/CSS/UI 코드)
 src/logic.js            재료 판별·레시피 추천 로직 (브라우저/Node 공용)

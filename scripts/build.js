@@ -8,3 +8,8 @@ const code = 'var DEALS_DATA = ' + JSON.stringify(deals).replace(/</g, '\\u003c'
 const t = fs.readFileSync(R('src/template.html'), 'utf8').split('/*LOGIC*/').join(code);
 fs.writeFileSync(R('index.html'), t);
 console.log('index.html', Buffer.byteLength(t), 'bytes');
+
+// 빌레(안드로이드 비서 앱)가 읽는 마트별 오늘 추천
+const ville = require('./build_ville.js').buildVille(require('../src/logic.js'));
+fs.writeFileSync(R('data/ville.json'), JSON.stringify(ville));
+console.log('data/ville.json', Object.entries(ville.marts).map(([k, m]) => k + ' ' + m.menus.length).join(', '));

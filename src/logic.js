@@ -235,10 +235,11 @@ function setDealsData(d){
   return true;
 }
 // 전단 상품명 → 재료 (가공식품·양념·'~와 어울리는' 같은 문구 때문에 생기는 오매칭을 걸러냄. 레시피 재료 매칭엔 안 씀)
-var DEAL_NOT_ING = /소스|액젓|참치액|육수|죽(?:\s|$|\()|라면|짜파게티|우동\(|김치우동|즉석우동|피자|볶음밥|비빔밥|부대찌개|밀키트|짜장밥|플래터|돈까스|꿔바로우|시즈닝|과자|스낵|프링글스|기름김|구이김|호떡|곰탕|새우깡|파래김|재래김|만두|교자|딤섬|호빵|냉장고|진미|육포/;
+var DEAL_NOT_ING = /소스|액젓|참치액|육수|죽(?:\s|$|\()|라면|짜파게티|우동\(|김치우동|즉석우동|피자|볶음밥|비빔밥|부대찌개|밀키트|짜장밥|플래터|돈까스|꿔바로우|시즈닝|과자|스낵|프링글스|기름김|구이김|호떡|곰탕|새우[깡깔]|새우치킨|오리온|디너|파래김|재래김|만두|교자|딤섬|호빵|냉장고|진미|육포/;
 function dealIng(name){
   var n = String(name||'');
   if (DEAL_NOT_ING.test(n)) return null;
+  if (/우삼겹|한우.*대패/.test(n)) return '소고기'; // '삼겹'·'대패'가 들어 있어도 소고기
   n = n.replace(/[가-힣]+(?:와|과)\s*잘?\s*어울리는/g, ' ').replace(/오리지[날널]/g, '');
   return guessIng(n);
 }
@@ -251,7 +252,7 @@ var CONV_RULES = [
   ['즉석밥', '즉석밥', /햇반|즉석\s*밥|컵밥|컵반|솥반|냉동\s*밥|햇쌀밥|오뚜기\s*밥/],
   ['도시락·김밥', null, /도시락|삼각\s*김밥|김밥(?!\s*(햄|용|애|김))|주먹밥|샌드위치|햄버거|브리또|부리또|유부초밥/],
   ['냉동식품', null, /피자|돈[까가]스|너겟|핫도그|꿔바로우|탕수육|볶음밥|떡갈비|동그랑땡|소바바|냉동\s*(밀키트|면|피자)/],
-  ['라면', '라면', /라면(?!\S*(후랑크|프랑크))|짜파게티|짜왕|비빔면|즉석\s*면|사발면|큰사발|컵누들|짜슐랭|(소|큰)\s*컵(?!\S*떡)/],
+  ['라면', '라면', /라면(?!\S*(후랑크|프랑크))|짜파게티|짜왕|비빔면|즉석\s*면|사발면|큰사발|왕뚜껑|컵누들|짜슐랭|(소|큰)\s*컵(?!\S*떡)/],
   ['면', '우동면', /우동|칼국수|수제비/],
   ['면', null, /냉면|막국수|밀면|콩국수|쌀국수|파스타(?!\s*소스)|스파게티(?!\s*소스)|납작당면/],
   ['만두', '만두', /만두|교자|딤섬|하가우|창펀/],
@@ -274,9 +275,11 @@ function convOf(name){
   if (!n) return null;
   if (CONV_RULES[0][2].test(n)) return {kind:CONV_RULES[0][0], ing:null}; // 밀키트는 '한우사골 부대찌개'처럼 고기 이름이 있어도 간편식품
   if (CONV_SKIP.test(n) && !CONV_COOKED.test(n)) return null;
-  for (var i=1;i<CONV_RULES.length;i++) if (CONV_RULES[i][2].test(n)) return {kind:CONV_RULES[i][0], ing:CONV_RULES[i][1]};
+  for (var i=1;i<CONV_RULES.length;i++) if (CONV_RULES[i][2].test(n)) return {kind:CONV_RULES[i][0], ing:CONV_READY.test(n) ? null : CONV_RULES[i][1]};
   return null;
 }
+// 이미 완성된 컵 떡볶이·컵밥류는 간편식품 목록에는 두되 요리 재료로는 쓰지 않아요
+var CONV_READY = /컵\s*떡볶이|떡볶이\s*컵|요뽀끼|머치떡볶이|(?:햇반|컵밥).*(?:국밥|덮밥|비빔밥|볶음밥|알밥|찌개밥|누룽지)|(?:햇반|누룽지).*누룽지/;
 var CONV_CAT = '간편식품';
 function safeImg(u){ return typeof u === 'string' && /^https:\/\/[\w.-]+\/[^\s"'<>]*$/.test(u) ? u : null; }
 function buildDeals(){

@@ -79,7 +79,7 @@ jobs:
             cp /tmp/newdata/deals.json data/deals.json && cp /tmp/newdata/price_history.json data/price_history.json && rm -rf data/marts && cp -r /tmp/newdata/marts data/marts
             node scripts/build.js
           fi
-          git add data/deals.json data/price_history.json data/marts index.html
+          git add data/deals.json data/ville.json data/price_history.json data/marts index.html
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
