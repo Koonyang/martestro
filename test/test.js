@@ -601,6 +601,7 @@ console.log('탑마트 10/30: 표시', tmAct.length, '(오늘 할인', tmNow.len
   assert(menus.length && menus.every(m => m.sale.indexOf('두부') < 0), '아직 시작 안 한 할인은 빼요');
   assert(menus.every(m => m.cat !== '후식' && m.cat !== '기타'));
   assert(menus.every((m, i) => !i || menus[i-1].score >= m.score), '추천순');
+  assert(menus.every(m => L.ALL_RECIPES.some(r => r.name === m.name && r.src !== 'pub')), '재료를 다 적은 레시피만');
   const t = menus.find(m => m.sale.indexOf('떡') >= 0 && m.sale.indexOf('어묵') >= 0);
   assert.equal(t.until, '2026-10-31', '재료 할인 중 가장 먼저 끝나는 날');
   menus.forEach(m => { if (m.miss.length) assert.equal(m.cost, null, '모르는 주재료가 있으면 가격 없음'); });
