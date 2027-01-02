@@ -592,7 +592,7 @@ console.log('탑마트 10/30: 표시', tmAct.length, '(오늘 할인', tmNow.len
   assert.deepEqual(ings(['농심새우깔', '오리온(336g)', '순살새우치킨(900g)', '연어로완성하는연말디너', '오뚜기)컵떡볶이로제', 'CJ)햇반사골곰탕국밥']), [null, null, null, null, null, null]);
   assert.deepEqual(ings(['한우냉장등심대패구이/불고기', '수입)냉동우삼겹', '냉장삼겹살', '국산쌀떡(1kg)', 'CJ)햇반210g(48)', '팔도)김치왕뚜껑', '생오리로스', '흰다리새우']), ['소고기', '소고기', '돼지고기', '떡', '즉석밥', '라면', '오리고기', '새우']); }
 // 빌레용 추천 파일
-{ const { buildVille } = require('../scripts/build_ville.js');
+{ const { buildVille, partItems } = require('../scripts/build_ville.js');
   const row = (n, p, o, s, e) => [n, p, o, '', s, e, null, 'topmart', 1];
   L.setDealsData({updated:'2026-10-30T05:00:00+09:00', deals:{topmart:[row('국산쌀떡(1kg)', 4000, 5000, '2026-10-30', '2026-11-02'), row('삼호어묵(300g)', 3000, null, '2026-10-30', '2026-10-31'), row('두부(300g)', 1000, 2000, '2026-11-01', '2026-11-05'), row('양배추', null, null, '2026-10-30', '2026-11-02')], cu:[row('햄(200g)', 1000, null, '2026-10-01', '2026-10-29')]}});
   const v = buildVille(L, '2026-10-30'), menus = v.marts.topmart.menus;
@@ -601,10 +601,19 @@ console.log('탑마트 10/30: 표시', tmAct.length, '(오늘 할인', tmNow.len
   assert(menus.length && menus.every(m => m.sale.indexOf('두부') < 0), '아직 시작 안 한 할인은 빼요');
   assert(menus.every(m => m.cat !== '후식' && m.cat !== '기타'));
   assert(menus.every((m, i) => !i || menus[i-1].score >= m.score), '추천순');
-  assert(menus.every(m => L.ALL_RECIPES.some(r => r.name === m.name && r.src !== 'pub')), '재료를 다 적은 레시피만');
   const t = menus.find(m => m.sale.indexOf('떡') >= 0 && m.sale.indexOf('어묵') >= 0);
   assert.equal(t.until, '2026-10-31', '재료 할인 중 가장 먼저 끝나는 날');
   menus.forEach(m => { if (m.miss.length) assert.equal(m.cost, null, '모르는 주재료가 있으면 가격 없음'); });
+  L.setDealsData(JSON.parse(require('fs').readFileSync(__dirname+'/fixtures/deals_2026-10-30.json')));
+  const items = p => partItems(p, L).map(i => i.name);
+  assert.deepEqual(items('대구 150g, 콩나물 25g, 쑥갓 10g, 밀가루 20g, 무 30g, 물 500g, 양념 다진 마늘 10g'), ['대구', '콩나물', '무'], '사이트가 모르는 재료도 따로 살 것으로');
+  assert.deepEqual(items('표고버섯 30g, 다진 쇠고기 등심 20g, 달걀 1개, 저염간장 30g, 두부 320g(1모)'), ['표고버섯', '쇠고기 등심', '달걀', '두부'], '두 단어 이름·개수·괄호');
+  assert(partItems('두부 80g, 표고버섯, 소금 1g', L).unsure && !partItems('두부 80g, 후추 약간', L).unsure, '양을 못 읽은 재료');
+  L.setDealsData({updated:null, deals:{topmart:[row('콩나물(300g)', 1000, 2000, '2026-10-30', '2026-11-02'), row('두부(300g)', 1000, 2000, '2026-10-30', '2026-11-02')]}});
+  const w = buildVille(L, '2026-10-30').marts.topmart.menus, pub = w.filter(m => L.ALL_RECIPES.some(r => r.name === m.name && r.src === 'pub'));
+  assert(pub.length > 10, '공공 레시피도 들어가요');
+  assert(!w.some(m => m.name === '대구지리탕'), '할인 재료가 절반도 안 되면 빼요');
+  assert(w.every(m => m.cost == null || !m.miss.length));
   L.setDealsData(JSON.parse(require('fs').readFileSync(__dirname+'/fixtures/deals_2026-10-30.json')));
   console.log('빌레용 추천 ok'); }
 console.log('ALL TESTS PASSED');
